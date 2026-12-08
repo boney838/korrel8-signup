@@ -1,36 +1,45 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Korrel8 app (app.korrel8.ai)
 
-## Getting Started
+Sign-up / sign-in with Clerk. After signing in, each user sees their own unique, shareable link.
 
-First, run the development server:
+- `src/proxy.ts`: every page except `/sign-in` and `/sign-up` requires a signed-in user
+- `src/app/page.tsx`: the signed-in page that shows the user's link
+- `src/lib/user-link.ts`: makes an 8-character code from the Clerk user ID and saves it to the user's
+  `publicMetadata.linkCode`. The same user always gets the same code. The link is `LINK_BASE_URL` + code.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+The marketing site stays on Framer at `korrel8.ai`. This app is deployed separately and served at the
+`app.` subdomain.
+
+## 1. Clerk setup
+
+1. Create an application at https://dashboard.clerk.com (choose your sign-in methods, e.g. email + Google).
+2. Copy `.env.example` to `.env.local` and paste in the publishable and secret keys.
+3. `npm install && npm run dev`, then open http://localhost:3000.
+
+## 2. Deploy to Vercel
+
+```sh
+vercel            # link/create the project
+vercel env add NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY production
+vercel env add CLERK_SECRET_KEY production
+# also add the other variables from .env.example
+vercel --prod
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## 3. Point app.korrel8.ai at it
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. Vercel → Project → Settings → Domains → add `app.korrel8.ai`.
+2. Wherever the DNS for korrel8.ai is managed (your registrar, or Framer if you bought the domain there), add:
+   `CNAME  app  →  cname.vercel-dns.com` (use the exact value Vercel shows you).
+   This doesn't touch the records that point `korrel8.ai` at Framer.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 4. Clerk production instance
 
-## Learn More
+In the Clerk dashboard, switch to **Production**, set the domain to `korrel8.ai`, and add the DNS
+records Clerk lists (for example `clerk.korrel8.ai`, `accounts.korrel8.ai`, and the email records) in the same
+DNS provider. Then replace the Vercel env vars with the production `pk_live_` / `sk_live_` keys and redeploy.
 
-To learn more about Next.js, take a look at the following resources:
+## Linking from Framer
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Point the "Sign in" and "Get started" buttons on the Framer site to `https://app.korrel8.ai/sign-in` and
+`https://app.korrel8.ai/sign-up`.
