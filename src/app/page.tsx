@@ -40,8 +40,7 @@ async function UserLink() {
         {name ? `Welcome, ${name}` : "Welcome"}
       </h1>
       <p className="text-black/60 dark:text-white/60">
-        This is your personal link. Share it anywhere — it&apos;s unique to
-        your account.
+        This is a personalized link to install the Korrel8 app in your store
       </p>
       <CopyLink link={buildUserLink(code)} />
     </>
